@@ -4,10 +4,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.service.IClientService;
+import tn.esprit.autoloc.web.dto.ClientDto;
 import java.util.List;
 
 @RestController
@@ -23,7 +24,7 @@ public class ClientController {
             @ApiResponse(responseCode = "200", description = "Liste récupérée avec succès")
     })
     @GetMapping
-    public List<Client> retrieveAllClients() {
+    public List<ClientDto.Response> retrieveAllClients() {
         return clientService.retrieveAllClients();
     }
 
@@ -33,8 +34,8 @@ public class ClientController {
             @ApiResponse(responseCode = "400", description = "Corps de requête invalide")
     })
     @PostMapping
-    public Client addClient(@RequestBody Client c) {
-        return clientService.addClient(c);
+    public ClientDto.Response addClient(@Valid @RequestBody ClientDto.Request client) {
+        return clientService.addClient(client);
     }
 
     @Operation(summary = "Mettre à jour un client", description = "Met à jour un client existant à partir du JSON envoyé")
@@ -43,8 +44,8 @@ public class ClientController {
             @ApiResponse(responseCode = "400", description = "Corps de requête invalide")
     })
     @PutMapping
-    public Client updateClient(@RequestBody Client c) {
-        return clientService.updateClient(c);
+    public ClientDto.Response updateClient(@Valid @RequestBody ClientDto.Request client) {
+        return clientService.updateClient(client);
     }
 
     @Operation(summary = "Consulter un client", description = "Retourne le client correspondant à l'id envoyé")
@@ -53,7 +54,7 @@ public class ClientController {
             @ApiResponse(responseCode = "404", description = "Client non trouvé")
     })
     @GetMapping("/{id}")
-    public Client retrieveClient(@PathVariable Long id) {
+    public ClientDto.Response retrieveClient(@PathVariable Long id) {
         return clientService.retrieveClient(id);
     }
 

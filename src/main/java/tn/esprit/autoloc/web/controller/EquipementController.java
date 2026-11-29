@@ -1,9 +1,10 @@
 package tn.esprit.autoloc.web.controller;
 
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.service.IEquipementService;
+import tn.esprit.autoloc.web.dto.EquipementDto;
 import java.util.List;
 
 @RestController
@@ -14,22 +15,22 @@ public class EquipementController {
     private final IEquipementService equipementService;
 
     @GetMapping
-    public List<Equipement> retrieveAllEquipements() {
+    public List<EquipementDto.Response> retrieveAllEquipements() {
         return equipementService.retrieveAllEquipements();
     }
 
     @PostMapping
-    public Equipement addEquipement(@RequestBody Equipement e) {
-        return equipementService.addEquipement(e);
+    public EquipementDto.Response addEquipement(@Valid @RequestBody EquipementDto.Request equipement) {
+        return equipementService.addEquipement(equipement);
     }
 
     @PutMapping
-    public Equipement updateEquipement(@RequestBody Equipement e) {
-        return equipementService.updateEquipement(e);
+    public EquipementDto.Response updateEquipement(@Valid @RequestBody EquipementDto.Request equipement) {
+        return equipementService.updateEquipement(equipement);
     }
 
     @GetMapping("/{id}")
-    public Equipement retrieveEquipement(@PathVariable Long id) {
+    public EquipementDto.Response retrieveEquipement(@PathVariable Long id) {
         return equipementService.retrieveEquipement(id);
     }
 

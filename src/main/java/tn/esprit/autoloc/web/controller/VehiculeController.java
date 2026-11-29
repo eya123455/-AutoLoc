@@ -4,10 +4,12 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.dto.VehiculeDTO;
 import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.VehiculeDto;
 import java.util.List;
 
 @RestController
@@ -23,7 +25,7 @@ public class VehiculeController {
             @ApiResponse(responseCode = "200", description = "Liste récupérée avec succès")
     })
     @GetMapping
-    public List<Vehicule> retrieveAllVehicules() {
+    public List<VehiculeDto.Response> retrieveAllVehicules() {
         return vehiculeService.retrieveAllVehicules();
     }
 
@@ -33,8 +35,8 @@ public class VehiculeController {
             @ApiResponse(responseCode = "400", description = "Corps de requête invalide")
     })
     @PostMapping
-    public Vehicule addVehicule(@RequestBody Vehicule v) {
-        return vehiculeService.addVehicule(v);
+    public VehiculeDto.Response addVehicule(@Valid @RequestBody VehiculeDto.Request vehicule) {
+        return vehiculeService.addVehicule(vehicule);
     }
 
     @Operation(summary = "Mettre à jour un véhicule", description = "Met à jour un véhicule existant à partir du JSON envoyé")
@@ -43,8 +45,8 @@ public class VehiculeController {
             @ApiResponse(responseCode = "400", description = "Corps de requête invalide")
     })
     @PutMapping
-    public Vehicule updateVehicule(@RequestBody Vehicule v) {
-        return vehiculeService.updateVehicule(v);
+    public VehiculeDto.Response updateVehicule(@Valid @RequestBody VehiculeDto.Request vehicule) {
+        return vehiculeService.updateVehicule(vehicule);
     }
 
     @Operation(summary = "Consulter un véhicule", description = "Retourne le véhicule correspondant à l'id envoyé")
@@ -53,7 +55,7 @@ public class VehiculeController {
             @ApiResponse(responseCode = "404", description = "Véhicule non trouvé")
     })
     @GetMapping("/{id}")
-    public Vehicule retrieveVehicule(@PathVariable Long id) {
+    public VehiculeDto.Response retrieveVehicule(@PathVariable Long id) {
         return vehiculeService.retrieveVehicule(id);
     }
 
@@ -65,5 +67,19 @@ public class VehiculeController {
     @DeleteMapping("/{id}")
     public void removeVehicule(@PathVariable Long id) {
         vehiculeService.removeVehicule(id);
+    }
+
+    @PostMapping("/{idVehicule}/equipements/{idEquipement}")
+    public VehiculeDTO affecterVehiculeAEquipement(
+            @PathVariable Long idVehicule,
+            @PathVariable Long idEquipement) {
+        return vehiculeService.affecterVehiculeAEquipement(idVehicule, idEquipement);
+    }
+
+    @PostMapping("/affecter-maintenance")
+    public VehiculeDTO affecterMaintenanceAvehicule(
+            @RequestParam String description,
+            @RequestParam String immatriculation) {
+        return vehiculeService.affecterMaintenanceAvehicule(description, immatriculation);
     }
 }

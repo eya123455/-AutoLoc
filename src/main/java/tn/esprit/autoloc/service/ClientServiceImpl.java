@@ -4,6 +4,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.repository.ClientRepository;
+import tn.esprit.autoloc.web.EntityNotFoundException;
+import tn.esprit.autoloc.web.InvalidRequestException;
+import tn.esprit.autoloc.web.dto.ClientDto;
+import tn.esprit.autoloc.web.mapper.ClientMapper;
 import java.util.List;
 
 @Service
@@ -13,28 +17,38 @@ public class ClientServiceImpl implements IClientService {
     private final ClientRepository clientRepository;
 
     @Override
-    public List<Client> retrieveAllClients() {
-        return clientRepository.findAll();
+    public List<ClientDto.Response> retrieveAllClients() {
+        return clientRepository.findAll().stream().map(ClientMapper::toResponse).toList();
     }
 
     @Override
-    public Client addClient(Client c) {
-        return clientRepository.save(c);
+    public ClientDto.Response addClient(ClientDto.Request client) {
+        return ClientMapper.toResponse(clientRepository.save(ClientMapper.toNewEntity(client)));
     }
 
     @Override
-    public Client updateClient(Client c) {
-        return clientRepository.save(c);
+    public ClientDto.Response updateClient(ClientDto.Request client) {
+        if (client.idClient() == null) {
+            throw new InvalidRequestException("L'identifiant du client est obligatoire pour la mise à jour.");
+        }
+        retrieveClientEntity(client.idClient());
+        return ClientMapper.toResponse(clientRepository.save(ClientMapper.toEntity(client)));
     }
 
     @Override
-    public Client retrieveClient(Long idClient) {
-        return clientRepository.findById(idClient).orElse(null);
+    public ClientDto.Response retrieveClient(Long idClient) {
+        return ClientMapper.toResponse(retrieveClientEntity(idClient));
     }
 
     @Override
     public void removeClient(Long idClient) {
+        retrieveClientEntity(idClient);
         clientRepository.deleteById(idClient);
+    }
+
+    private Client retrieveClientEntity(Long idClient) {
+        return clientRepository.findById(idClient)
+                .orElseThrow(() -> new EntityNotFoundException("Client " + idClient + " introuvable."));
     }
 
     @Override
