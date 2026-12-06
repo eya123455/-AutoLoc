@@ -15,6 +15,7 @@ import tn.esprit.autoloc.dto.ReservationResponseDTO;
 import tn.esprit.autoloc.dto.ReservationWithContratRequestDTO;
 import tn.esprit.autoloc.dto.VehiculeDTO;
 import tn.esprit.autoloc.repository.ClientRepository;
+import tn.esprit.autoloc.repository.AgenceRepository;
 import tn.esprit.autoloc.repository.ContratRepository;
 import tn.esprit.autoloc.repository.EquipementRepository;
 import tn.esprit.autoloc.repository.MaintenanceRepository;
@@ -63,7 +64,7 @@ class AffectationServiceTest {
         when(vehicules.save(vehicule)).thenReturn(vehicule);
 
         VehiculeDTO response = new VehiculeServiceImpl(
-                vehicules, equipements, mock(MaintenanceRepository.class))
+                vehicules, equipements, mock(MaintenanceRepository.class), mock(AgenceRepository.class))
                 .affecterVehiculeAEquipement(1L, 2L);
 
         assertEquals(List.of(2L), response.idEquipements());
@@ -80,7 +81,7 @@ class AffectationServiceTest {
         when(maintenances.save(maintenance)).thenReturn(maintenance);
 
         VehiculeDTO response = new VehiculeServiceImpl(
-                vehicules, mock(EquipementRepository.class), maintenances)
+                vehicules, mock(EquipementRepository.class), maintenances, mock(AgenceRepository.class))
                 .affecterMaintenanceAvehicule("Vidange", "AA-123-BB");
 
         assertEquals(1L, maintenance.getVehicule().getIdVehicule());
@@ -152,6 +153,6 @@ class AffectationServiceTest {
     private Vehicule vehicule(Long id) {
         return new Vehicule(id, "AA-123-BB", "Renault", "Clio", CategorieVehicule.CITADINE,
                 BigDecimal.valueOf(50), StatutVehicule.DISPONIBLE,
-                new LinkedHashSet<>(), new LinkedHashSet<>());
+                new LinkedHashSet<>(), new LinkedHashSet<>(), null, new LinkedHashSet<>());
     }
 }

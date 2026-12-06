@@ -8,6 +8,7 @@ import tn.esprit.autoloc.web.EntityNotFoundException;
 import tn.esprit.autoloc.web.InvalidRequestException;
 import tn.esprit.autoloc.web.dto.AgenceDto;
 import tn.esprit.autoloc.web.mapper.AgenceMapper;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -31,8 +32,9 @@ public class AgenceServiceImpl implements IAgenceService {
         if (agence.idAgence() == null) {
             throw new InvalidRequestException("L'identifiant de l'agence est obligatoire pour la mise à jour.");
         }
-        retrieveAgenceEntity(agence.idAgence());
-        return AgenceMapper.toResponse(agenceRepository.save(AgenceMapper.toEntity(agence)));
+        Agence existingAgence = retrieveAgenceEntity(agence.idAgence());
+        return AgenceMapper.toResponse(
+                agenceRepository.save(AgenceMapper.updateEntity(agence, existingAgence)));
     }
 
     @Override
@@ -44,6 +46,14 @@ public class AgenceServiceImpl implements IAgenceService {
     public void removeAgence(Long idAgence) {
         retrieveAgenceEntity(idAgence);
         agenceRepository.deleteById(idAgence);
+    }
+
+    @Override
+    public List<AgenceDto.Response> retrieveAgencesWithContractsAbove(BigDecimal montant) {
+        return agenceRepository.findDistinctByVehicules_Reservations_Contrat_MontantTotalGreaterThan(montant)
+                .stream()
+                .map(AgenceMapper::toResponse)
+                .toList();
     }
 
     private Agence retrieveAgenceEntity(Long idAgence) {

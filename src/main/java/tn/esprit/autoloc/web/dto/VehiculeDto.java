@@ -22,7 +22,8 @@ public final class VehiculeDto {
             @NotBlank @Size(max = 50) String modele,
             @NotNull CategorieVehicule categorie,
             @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal tarifJournalier,
-            @NotNull StatutVehicule statut) {
+            @NotNull StatutVehicule statut,
+            @Positive Long idAgence) {
     }
 
     public record Response(
@@ -32,6 +33,7 @@ public final class VehiculeDto {
             String modele,
             CategorieVehicule categorie,
             BigDecimal tarifJournalier,
-            StatutVehicule statut) {
+            StatutVehicule statut,
+            Long idAgence) {
     }
 }

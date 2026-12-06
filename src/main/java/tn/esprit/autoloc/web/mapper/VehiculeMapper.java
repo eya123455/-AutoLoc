@@ -14,13 +14,13 @@ public final class VehiculeMapper {
     public static Vehicule toEntity(VehiculeDto.Request dto) {
         return new Vehicule(dto.idVehicule(), dto.immatriculation(), dto.marque(), dto.modele(),
                 dto.categorie(), dto.tarifJournalier(), dto.statut(),
-                new LinkedHashSet<>(), new LinkedHashSet<>());
+                new LinkedHashSet<>(), new LinkedHashSet<>(), null, new LinkedHashSet<>());
     }
 
     public static Vehicule toNewEntity(VehiculeDto.Request dto) {
         return new Vehicule(null, dto.immatriculation(), dto.marque(), dto.modele(),
                 dto.categorie(), dto.tarifJournalier(), dto.statut(),
-                new LinkedHashSet<>(), new LinkedHashSet<>());
+                new LinkedHashSet<>(), new LinkedHashSet<>(), null, new LinkedHashSet<>());
     }
 
     public static Vehicule updateEntity(VehiculeDto.Request dto, Vehicule vehicule) {
@@ -36,7 +36,8 @@ public final class VehiculeMapper {
     public static VehiculeDto.Response toResponse(Vehicule vehicule) {
         return new VehiculeDto.Response(vehicule.getIdVehicule(), vehicule.getImmatriculation(),
                 vehicule.getMarque(), vehicule.getModele(), vehicule.getCategorie(),
-                vehicule.getTarifJournalier(), vehicule.getStatut());
+                vehicule.getTarifJournalier(), vehicule.getStatut(),
+                vehicule.getAgence() == null ? null : vehicule.getAgence().getIdAgence());
     }
 
     public static VehiculeDTO toAssignmentDto(Vehicule vehicule) {

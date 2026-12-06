@@ -55,6 +55,16 @@ public class ContratServiceImpl implements IContratService {
         contratRepository.deleteById(idContrat);
     }
 
+    @Override
+    public List<ContratDto.Response> retrieveContratsByClientName(String nom, String prenom) {
+        return contratRepository
+                .findAllByReservation_Client_NomIgnoreCaseAndReservation_Client_PrenomIgnoreCase(
+                        nom.trim(), prenom.trim())
+                .stream()
+                .map(ContratMapper::toResponse)
+                .toList();
+    }
+
     private Contrat retrieveContratEntity(Long idContrat) {
         return contratRepository.findById(idContrat)
                 .orElseThrow(() -> new EntityNotFoundException("Contrat " + idContrat + " introuvable."));

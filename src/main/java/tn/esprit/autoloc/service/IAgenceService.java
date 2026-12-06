@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.web.dto.AgenceDto;
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface IAgenceService {
@@ -10,5 +11,6 @@ public interface IAgenceService {
     AgenceDto.Response updateAgence(AgenceDto.Request agence);
     AgenceDto.Response retrieveAgence(Long idAgence);
     void removeAgence(Long idAgence);
+    List<AgenceDto.Response> retrieveAgencesWithContractsAbove(BigDecimal montant);
     List<Agence> addAgences(List<Agence> agences);
 }

@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.web.dto.AgenceDto;
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -66,5 +67,12 @@ public class AgenceController {
     @DeleteMapping("/{id}")
     public void removeAgence(@PathVariable Long id) {
         agenceService.removeAgence(id);
+    }
+
+    @Operation(summary = "Rechercher les agences par montant de contrat",
+            description = "Retourne sans doublons les agences ayant au moins un véhicule associé à une réservation liée à un contrat dont le montant total est strictement supérieur au seuil.")
+    @GetMapping("/contrats/montant-superieur")
+    public List<AgenceDto.Response> retrieveAgencesWithContractsAbove(@RequestParam BigDecimal montant) {
+        return agenceService.retrieveAgencesWithContractsAbove(montant);
     }
 }

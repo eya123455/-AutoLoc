@@ -2,11 +2,14 @@ package tn.esprit.autoloc.web.controller;
 
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.dto.ReservationResponseDTO;
 import tn.esprit.autoloc.dto.ReservationWithContratRequestDTO;
 import tn.esprit.autoloc.service.IReservationService;
 import tn.esprit.autoloc.web.dto.ReservationDto;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -39,6 +42,18 @@ public class ReservationController {
     @DeleteMapping("/{id}")
     public void removeReservation(@PathVariable Long id) {
         reservationService.removeReservation(id);
+    }
+
+    @Operation(summary = "Rechercher les réservations d'un client pour un véhicule",
+            description = "Les bornes dateDebut et dateFin sont inclusives; les résultats sont triés par date de fin décroissante.")
+    @GetMapping("/recherche")
+    public List<ReservationDto.Response> retrieveReservationsByClientAndVehiculeBetweenDates(
+            @RequestParam Long idClient,
+            @RequestParam Long idVehicule,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return reservationService.retrieveReservationsByClientAndVehiculeBetweenDates(
+                idClient, idVehicule, dateDebut, dateFin);
     }
 
     @PostMapping("/{idReservation}/client")

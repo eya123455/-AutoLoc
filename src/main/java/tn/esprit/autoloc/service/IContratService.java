@@ -12,6 +12,7 @@ public interface IContratService {
     ContratDto.Response updateContrat(ContratDto.Request contrat);
     ContratDto.Response retrieveContrat(Long idContrat);
     void removeContrat(Long idContrat);
+    List<ContratDto.Response> retrieveContratsByClientName(String nom, String prenom);
     List<Contrat> addContrats(List<Contrat> contrats);
     ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin);
 }

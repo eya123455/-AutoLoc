@@ -18,6 +18,7 @@ import tn.esprit.autoloc.web.EntityNotFoundException;
 import tn.esprit.autoloc.web.InvalidRequestException;
 import tn.esprit.autoloc.web.dto.ReservationDto;
 import tn.esprit.autoloc.web.mapper.ReservationMapper;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -67,6 +68,20 @@ public class ReservationServiceImpl implements IReservationService {
     public void removeReservation(Long idReservation) {
         retrieveReservationEntity(idReservation);
         reservationRepository.deleteById(idReservation);
+    }
+
+    @Override
+    public List<ReservationDto.Response> retrieveReservationsByClientAndVehiculeBetweenDates(
+            Long idClient,
+            Long idVehicule,
+            LocalDate dateDebut,
+            LocalDate dateFin) {
+        return reservationRepository
+                .findAllByClient_IdClientAndVehicule_IdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                        idClient, idVehicule, dateDebut, dateFin)
+                .stream()
+                .map(ReservationMapper::toResponse)
+                .toList();
     }
 
     private Reservation retrieveReservationEntity(Long idReservation) {

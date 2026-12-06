@@ -87,6 +87,7 @@ class SchedulerServiceTest {
 
     private Vehicule vehicule(Long id, StatutVehicule statut) {
         return new Vehicule(id, "AA-123-BB", "Renault", "Clio", CategorieVehicule.CITADINE,
-                BigDecimal.valueOf(50), statut, new LinkedHashSet<>(), new LinkedHashSet<>());
+                BigDecimal.valueOf(50), statut, new LinkedHashSet<>(), new LinkedHashSet<>(),
+                null, new LinkedHashSet<>());
     }
 }

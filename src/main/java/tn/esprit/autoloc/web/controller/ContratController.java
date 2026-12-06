@@ -2,6 +2,7 @@ package tn.esprit.autoloc.web.controller;
 
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.dto.ContratDTO;
 import tn.esprit.autoloc.service.IContratService;
@@ -40,6 +41,15 @@ public class ContratController {
     @DeleteMapping("/{id}")
     public void removeContrat(@PathVariable Long id) {
         contratService.removeContrat(id);
+    }
+
+    @Operation(summary = "Rechercher les contrats d'un client",
+            description = "Filtre les contrats par nom et prénom du client (sans distinction de casse).")
+    @GetMapping("/client")
+    public List<ContratDto.Response> retrieveContratsByClientName(
+            @RequestParam String nom,
+            @RequestParam String prenom) {
+        return contratService.retrieveContratsByClientName(nom, prenom);
     }
 
     @PostMapping("/affecter-a-reservation")

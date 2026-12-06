@@ -12,6 +12,7 @@ public interface IVehiculeService {
     VehiculeDto.Response retrieveVehicule(Long idVehicule);
     void removeVehicule(Long idVehicule);
     List<Vehicule> addVehicules(List<Vehicule> vehicules);
+    VehiculeDto.Response affecterVehiculeAAgence(Long idVehicule, Long idAgence);
     VehiculeDTO affecterVehiculeAEquipement(Long idVehicule, Long idEquipement);
     VehiculeDTO affecterMaintenanceAvehicule(String description, String immatriculation);
 }

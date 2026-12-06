@@ -3,10 +3,12 @@ package tn.esprit.autoloc.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.dto.VehiculeDTO;
+import tn.esprit.autoloc.repository.AgenceRepository;
 import tn.esprit.autoloc.repository.EquipementRepository;
 import tn.esprit.autoloc.repository.MaintenanceRepository;
 import tn.esprit.autoloc.repository.VehiculeRepository;
@@ -25,6 +27,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
     private final VehiculeRepository vehiculeRepository;
     private final EquipementRepository equipementRepository;
     private final MaintenanceRepository maintenanceRepository;
+    private final AgenceRepository agenceRepository;
 
     @Override
     public List<VehiculeDto.Response> retrieveAllVehicules() {
@@ -33,7 +36,11 @@ public class VehiculeServiceImpl implements IVehiculeService {
 
     @Override
     public VehiculeDto.Response addVehicule(VehiculeDto.Request vehicule) {
-        return VehiculeMapper.toResponse(vehiculeRepository.save(VehiculeMapper.toNewEntity(vehicule)));
+        Vehicule entity = VehiculeMapper.toNewEntity(vehicule);
+        if (vehicule.idAgence() != null) {
+            entity.setAgence(retrieveAgenceEntity(vehicule.idAgence()));
+        }
+        return VehiculeMapper.toResponse(vehiculeRepository.save(entity));
     }
 
     @Override
@@ -42,6 +49,9 @@ public class VehiculeServiceImpl implements IVehiculeService {
             throw new InvalidRequestException("L'identifiant du véhicule est obligatoire pour la mise à jour.");
         }
         Vehicule existingVehicule = retrieveVehiculeEntity(vehicule.idVehicule());
+        if (vehicule.idAgence() != null) {
+            existingVehicule.setAgence(retrieveAgenceEntity(vehicule.idAgence()));
+        }
         return VehiculeMapper.toResponse(
                 vehiculeRepository.save(VehiculeMapper.updateEntity(vehicule, existingVehicule)));
     }
@@ -65,6 +75,19 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Override
     public List<Vehicule> addVehicules(List<Vehicule> vehicules) {
         return vehiculeRepository.saveAll(vehicules);
+    }
+
+    @Override
+    @Transactional
+    public VehiculeDto.Response affecterVehiculeAAgence(Long idVehicule, Long idAgence) {
+        Vehicule vehicule = retrieveVehiculeEntity(idVehicule);
+        vehicule.setAgence(retrieveAgenceEntity(idAgence));
+        return VehiculeMapper.toResponse(vehiculeRepository.save(vehicule));
+    }
+
+    private Agence retrieveAgenceEntity(Long idAgence) {
+        return agenceRepository.findById(idAgence)
+                .orElseThrow(() -> new EntityNotFoundException("Agence " + idAgence + " introuvable."));
     }
 
     @Override

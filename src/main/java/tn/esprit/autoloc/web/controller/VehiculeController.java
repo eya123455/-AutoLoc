@@ -69,6 +69,19 @@ public class VehiculeController {
         vehiculeService.removeVehicule(id);
     }
 
+    @Operation(summary = "Affecter un véhicule à une agence",
+            description = "Rattache le véhicule à l'agence indiquée, utilisée dans la recherche des agences par montant de contrat.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Véhicule affecté à l'agence"),
+            @ApiResponse(responseCode = "404", description = "Véhicule ou agence non trouvé")
+    })
+    @PostMapping("/{idVehicule}/agences/{idAgence}")
+    public VehiculeDto.Response affecterVehiculeAAgence(
+            @PathVariable Long idVehicule,
+            @PathVariable Long idAgence) {
+        return vehiculeService.affecterVehiculeAAgence(idVehicule, idAgence);
+    }
+
     @PostMapping("/{idVehicule}/equipements/{idEquipement}")
     public VehiculeDTO affecterVehiculeAEquipement(
             @PathVariable Long idVehicule,

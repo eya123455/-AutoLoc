@@ -1,0 +1,94 @@
+{
+  "info": {
+    "name": "AutoLoc - requêtes keyword",
+    "description": "Requêtes de contrats par client, réservations par client/véhicule et agences par montant de contrat. Renseigner les variables avec des identifiants et données présents dans la base avant l'exécution.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "nomClient", "value": "Martin" },
+    { "key": "prenomClient", "value": "Ada" },
+    { "key": "idClient", "value": "1" },
+    { "key": "idVehicule", "value": "1" },
+    { "key": "dateDebut", "value": "2026-01-01" },
+    { "key": "dateFin", "value": "2026-12-31" },
+    { "key": "montantMin", "value": "100" }
+  ],
+  "item": [
+    {
+      "name": "Contrats d'un client (nom et prénom)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/contrats/client?nom={{nomClient}}&prenom={{prenomClient}}"
+        },
+        "description": "Recherche insensible à la casse. Réponse attendue : tableau de contrats."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('La réponse est un tableau JSON', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Réservations d'un client pour un véhicule entre deux dates",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservations/recherche?idClient={{idClient}}&idVehicule={{idVehicule}}&dateDebut={{dateDebut}}&dateFin={{dateFin}}"
+        },
+        "description": "Les dates de fin sont filtrées de façon inclusive et la réponse est triée par dateFin décroissante."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Tableau trié par dateFin décroissante', function () {",
+              "  const reservations = pm.response.json();",
+              "  pm.expect(reservations).to.be.an('array');",
+              "  for (let i = 1; i < reservations.length; i++) {",
+              "    pm.expect(reservations[i - 1].dateFin >= reservations[i].dateFin).to.be.true;",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agences ayant un contrat supérieur au montant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/agences/contrats/montant-superieur?montant={{montantMin}}"
+        },
+        "description": "Chaque véhicule doit être affecté à son agence (POST /vehicules/{idVehicule}/agences/{idAgence}); les contrats concernés sont rattachés aux réservations de ces véhicules."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('La réponse est un tableau JSON', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

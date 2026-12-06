@@ -50,4 +50,11 @@ public class Vehicule {
 
     @OneToMany(mappedBy = "vehicule")
     private Set<Maintenance> maintenances = new LinkedHashSet<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "agence_id")
+    private Agence agence;
+
+    @OneToMany(mappedBy = "vehicule")
+    private Set<Reservation> reservations = new LinkedHashSet<>();
 }
