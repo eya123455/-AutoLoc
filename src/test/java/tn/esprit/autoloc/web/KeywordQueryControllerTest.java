@@ -4,11 +4,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import tn.esprit.autoloc.service.IAgenceService;
+import tn.esprit.autoloc.service.IClientService;
 import tn.esprit.autoloc.service.IContratService;
 import tn.esprit.autoloc.service.IReservationService;
+import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.domain.CategorieVehicule;
+import tn.esprit.autoloc.web.controller.ClientController;
 import tn.esprit.autoloc.web.controller.AgenceController;
 import tn.esprit.autoloc.web.controller.ContratController;
 import tn.esprit.autoloc.web.controller.ReservationController;
+import tn.esprit.autoloc.web.controller.VehiculeController;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -27,6 +32,8 @@ class KeywordQueryControllerTest {
     private IContratService contratService;
     private IReservationService reservationService;
     private IAgenceService agenceService;
+    private IClientService clientService;
+    private IVehiculeService vehiculeService;
     private MockMvc mockMvc;
 
     @BeforeEach
@@ -34,10 +41,14 @@ class KeywordQueryControllerTest {
         contratService = mock(IContratService.class);
         reservationService = mock(IReservationService.class);
         agenceService = mock(IAgenceService.class);
+        clientService = mock(IClientService.class);
+        vehiculeService = mock(IVehiculeService.class);
         mockMvc = standaloneSetup(
                 new ContratController(contratService),
                 new ReservationController(reservationService),
-                new AgenceController(agenceService))
+                new AgenceController(agenceService),
+                new ClientController(clientService),
+                new VehiculeController(vehiculeService))
                 .build();
     }
 
@@ -84,5 +95,57 @@ class KeywordQueryControllerTest {
                 .andExpect(content().json("[]"));
 
         verify(agenceService).retrieveAgencesWithContractsAbove(montant);
+    }
+
+    @Test
+    void exposesAvailableVehicleSearch() throws Exception {
+        LocalDate dateDebut = LocalDate.of(2026, 8, 1);
+        LocalDate dateFin = LocalDate.of(2026, 8, 10);
+        when(vehiculeService.retrieveAvailableVehicules(
+                "Tunis", CategorieVehicule.CITADINE, dateDebut, dateFin)).thenReturn(List.of());
+
+        mockMvc.perform(get("/vehicules/disponibles")
+                        .param("ville", "Tunis")
+                        .param("categorie", "CITADINE")
+                        .param("dateDebut", "2026-08-01")
+                        .param("dateFin", "2026-08-10"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+
+        verify(vehiculeService).retrieveAvailableVehicules(
+                "Tunis", CategorieVehicule.CITADINE, dateDebut, dateFin);
+    }
+
+    @Test
+    void exposesAgencyRevenueQuery() throws Exception {
+        when(agenceService.retrieveRevenueByAgency()).thenReturn(List.of());
+
+        mockMvc.perform(get("/agences/chiffre-affaires"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+
+        verify(agenceService).retrieveRevenueByAgency();
+    }
+
+    @Test
+    void exposesContractsExpiringWithinHours() throws Exception {
+        when(contratService.retrieveValidContractsExpiringWithinHours(24)).thenReturn(List.of());
+
+        mockMvc.perform(get("/contrats/echeance").param("heures", "24"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+
+        verify(contratService).retrieveValidContractsExpiringWithinHours(24);
+    }
+
+    @Test
+    void exposesTopFiveClientsQuery() throws Exception {
+        when(clientService.retrieveTopClientsByReservationCount()).thenReturn(List.of());
+
+        mockMvc.perform(get("/clients/top-reservations"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+
+        verify(clientService).retrieveTopClientsByReservationCount();
     }
 }

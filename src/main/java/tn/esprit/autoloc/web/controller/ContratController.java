@@ -52,6 +52,14 @@ public class ContratController {
         return contratService.retrieveContratsByClientName(nom, prenom);
     }
 
+    @Operation(summary = "Rechercher les contrats arrivant à échéance",
+            description = "Retourne les contrats valides dont la réservation se termine dans la fenêtre demandée. Comme dateFin est une date sans heure, l'échéance est interprétée à la fin de cette journée.")
+    @GetMapping("/echeance")
+    public List<ContratDto.Response> retrieveValidContractsExpiringWithinHours(
+            @RequestParam int heures) {
+        return contratService.retrieveValidContractsExpiringWithinHours(heures);
+    }
+
     @PostMapping("/affecter-a-reservation")
     public ContratDTO affecterContratAReservation(
             @RequestParam LocalDate dateSignature,

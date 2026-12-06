@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.web.dto.AgenceDto;
+import tn.esprit.autoloc.web.dto.AgenceRevenueDto;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -74,5 +75,12 @@ public class AgenceController {
     @GetMapping("/contrats/montant-superieur")
     public List<AgenceDto.Response> retrieveAgencesWithContractsAbove(@RequestParam BigDecimal montant) {
         return agenceService.retrieveAgencesWithContractsAbove(montant);
+    }
+
+    @Operation(summary = "Consulter le chiffre d'affaires par agence",
+            description = "Retourne la somme des montants des contrats associés aux réservations des véhicules de chaque agence; les agences sans contrat ont un chiffre d'affaires nul.")
+    @GetMapping("/chiffre-affaires")
+    public List<AgenceRevenueDto> retrieveRevenueByAgency() {
+        return agenceService.retrieveRevenueByAgency();
     }
 }

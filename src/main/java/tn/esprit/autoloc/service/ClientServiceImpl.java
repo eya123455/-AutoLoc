@@ -2,10 +2,12 @@ package tn.esprit.autoloc.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.PageRequest;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.repository.ClientRepository;
 import tn.esprit.autoloc.web.EntityNotFoundException;
 import tn.esprit.autoloc.web.InvalidRequestException;
+import tn.esprit.autoloc.web.dto.ClientReservationCountDto;
 import tn.esprit.autoloc.web.dto.ClientDto;
 import tn.esprit.autoloc.web.mapper.ClientMapper;
 import java.util.List;
@@ -44,6 +46,11 @@ public class ClientServiceImpl implements IClientService {
     public void removeClient(Long idClient) {
         retrieveClientEntity(idClient);
         clientRepository.deleteById(idClient);
+    }
+
+    @Override
+    public List<ClientReservationCountDto> retrieveTopClientsByReservationCount() {
+        return clientRepository.findTopClientsByReservationCount(PageRequest.of(0, 5));
     }
 
     private Client retrieveClientEntity(Long idClient) {

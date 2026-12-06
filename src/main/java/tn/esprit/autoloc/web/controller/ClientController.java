@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.service.IClientService;
+import tn.esprit.autoloc.web.dto.ClientReservationCountDto;
 import tn.esprit.autoloc.web.dto.ClientDto;
 import java.util.List;
 
@@ -66,5 +67,12 @@ public class ClientController {
     @DeleteMapping("/{id}")
     public void removeClient(@PathVariable Long id) {
         clientService.removeClient(id);
+    }
+
+    @Operation(summary = "Afficher le top 5 des clients par réservations",
+            description = "Classe les clients ayant au moins une réservation par nombre décroissant, puis par identifiant croissant en cas d'égalité.")
+    @GetMapping("/top-reservations")
+    public List<ClientReservationCountDto> retrieveTopClientsByReservationCount() {
+        return clientService.retrieveTopClientsByReservationCount();
     }
 }

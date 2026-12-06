@@ -1,0 +1,113 @@
+{
+  "info": {
+    "name": "AutoLoc - requêtes JPQL",
+    "description": "Exemples pour tester les quatre recherches JPQL avec Postman. Les variables doivent correspondre à des données existantes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "ville", "value": "Tunis" },
+    { "key": "categorie", "value": "CITADINE" },
+    { "key": "dateDebut", "value": "2026-12-10" },
+    { "key": "dateFin", "value": "2026-12-15" },
+    { "key": "heures", "value": "48" }
+  ],
+  "item": [
+    {
+      "name": "Véhicules disponibles par ville, catégorie et période",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vehicules/disponibles?ville={{ville}}&categorie={{categorie}}&dateDebut={{dateDebut}}&dateFin={{dateFin}}"
+        },
+        "description": "Les réservations CONFIRMEE chevauchant la période excluent le véhicule."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('La réponse est un tableau JSON', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chiffre d'affaires par agence",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/agences/chiffre-affaires"
+        },
+        "description": "Retourne l'id, le nom et le chiffreAffaires de chaque agence; les agences sans contrat ont un montant nul."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Chaque agence possède un chiffreAffaires', function () {",
+              "  const agences = pm.response.json();",
+              "  pm.expect(agences).to.be.an('array');",
+              "  agences.forEach(function (agence) { pm.expect(agence).to.have.property('chiffreAffaires'); });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contrats valides arrivant à échéance sous N heures",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/contrats/echeance?heures={{heures}}"
+        },
+        "description": "dateFin étant une LocalDate, l'échéance est interprétée à la fin de la journée dans le fuseau horaire local du serveur."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('La réponse est un tableau JSON', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Top 5 des clients par nombre de réservations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/clients/top-reservations"
+        },
+        "description": "Tri décroissant par nombreReservations; les égalités sont départagées par idClient croissant."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Au plus cinq clients sont retournés', function () { pm.expect(pm.response.json()).to.be.an('array').with.lengthOf.at.most(5); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@ public interface IContratService {
     ContratDto.Response retrieveContrat(Long idContrat);
     void removeContrat(Long idContrat);
     List<ContratDto.Response> retrieveContratsByClientName(String nom, String prenom);
+    List<ContratDto.Response> retrieveValidContractsExpiringWithinHours(int heures);
     List<Contrat> addContrats(List<Contrat> contrats);
     ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin);
 }

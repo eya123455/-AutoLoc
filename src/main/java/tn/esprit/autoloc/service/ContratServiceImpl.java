@@ -15,6 +15,8 @@ import tn.esprit.autoloc.web.dto.ContratDto;
 import tn.esprit.autoloc.web.mapper.ContratMapper;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 @Service
@@ -63,6 +65,33 @@ public class ContratServiceImpl implements IContratService {
                 .stream()
                 .map(ContratMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    public List<ContratDto.Response> retrieveValidContractsExpiringWithinHours(int heures) {
+        if (heures <= 0) {
+            throw new InvalidRequestException("Le nombre d'heures doit être strictement positif.");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDate nowDate = now.toLocalDate();
+        LocalDate latestExpiryDate = latestEndOfDayWithinHours(now, heures);
+        if (latestExpiryDate.isBefore(nowDate)) {
+            return List.of();
+        }
+        return contratRepository.findValidContractsExpiringBetween(nowDate, latestExpiryDate)
+                .stream()
+                .map(ContratMapper::toResponse)
+                .toList();
+    }
+
+    static LocalDate latestEndOfDayWithinHours(LocalDateTime now, int heures) {
+        LocalDateTime cutoff = now.plusHours(heures);
+        LocalDate latestExpiryDate = cutoff.toLocalDate();
+        if (cutoff.toLocalTime().isBefore(LocalTime.MAX)) {
+            latestExpiryDate = latestExpiryDate.minusDays(1);
+        }
+        return latestExpiryDate;
     }
 
     private Contrat retrieveContratEntity(Long idContrat) {

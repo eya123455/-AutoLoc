@@ -4,8 +4,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Maintenance;
+import tn.esprit.autoloc.domain.StatutReservation;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.dto.VehiculeDTO;
 import tn.esprit.autoloc.repository.AgenceRepository;
@@ -19,6 +21,7 @@ import tn.esprit.autoloc.web.dto.VehiculeDto;
 import tn.esprit.autoloc.web.mapper.VehiculeMapper;
 
 import java.util.List;
+import java.time.LocalDate;
 
 @Service
 @RequiredArgsConstructor
@@ -75,6 +78,27 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Override
     public List<Vehicule> addVehicules(List<Vehicule> vehicules) {
         return vehiculeRepository.saveAll(vehicules);
+    }
+
+    @Override
+    public List<VehiculeDto.Response> retrieveAvailableVehicules(
+            String ville,
+            CategorieVehicule categorie,
+            LocalDate dateDebut,
+            LocalDate dateFin) {
+        if (ville == null || ville.isBlank() || categorie == null
+                || dateDebut == null || dateFin == null || dateDebut.isAfter(dateFin)) {
+            throw new InvalidRequestException("La ville, la catégorie et une période valide sont obligatoires.");
+        }
+        return vehiculeRepository.findAvailableInCityAndCategoryForPeriod(
+                        ville.trim(),
+                        categorie,
+                        dateDebut,
+                        dateFin,
+                        StatutReservation.CONFIRMEE)
+                .stream()
+                .map(VehiculeMapper::toResponse)
+                .toList();
     }
 
     @Override

@@ -7,6 +7,7 @@ import tn.esprit.autoloc.repository.AgenceRepository;
 import tn.esprit.autoloc.web.EntityNotFoundException;
 import tn.esprit.autoloc.web.InvalidRequestException;
 import tn.esprit.autoloc.web.dto.AgenceDto;
+import tn.esprit.autoloc.web.dto.AgenceRevenueDto;
 import tn.esprit.autoloc.web.mapper.AgenceMapper;
 import java.math.BigDecimal;
 import java.util.List;
@@ -54,6 +55,11 @@ public class AgenceServiceImpl implements IAgenceService {
                 .stream()
                 .map(AgenceMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    public List<AgenceRevenueDto> retrieveRevenueByAgency() {
+        return agenceRepository.findRevenueByAgency();
     }
 
     private Agence retrieveAgenceEntity(Long idAgence) {

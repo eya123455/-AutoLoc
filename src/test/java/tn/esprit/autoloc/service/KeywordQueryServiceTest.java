@@ -16,17 +16,27 @@ import tn.esprit.autoloc.repository.EquipementRepository;
 import tn.esprit.autoloc.repository.MaintenanceRepository;
 import tn.esprit.autoloc.repository.ReservationRepository;
 import tn.esprit.autoloc.repository.VehiculeRepository;
+import tn.esprit.autoloc.web.InvalidRequestException;
+import tn.esprit.autoloc.web.dto.AgenceRevenueDto;
+import tn.esprit.autoloc.web.dto.ClientReservationCountDto;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.PageRequest;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import org.mockito.ArgumentCaptor;
 
 class KeywordQueryServiceTest {
 
@@ -113,5 +123,98 @@ class KeywordQueryServiceTest {
 
         assertEquals(2L, vehicule.getAgence().getIdAgence());
         assertEquals(2L, response.idAgence());
+    }
+
+    @Test
+    void retrievesAvailableVehiclesForCityCategoryAndPeriod() {
+        LocalDate dateDebut = LocalDate.of(2026, 8, 1);
+        LocalDate dateFin = LocalDate.of(2026, 8, 10);
+        Vehicule vehicule = new Vehicule(4L, "AA-123-BB", "Renault", "Clio",
+                CategorieVehicule.CITADINE, BigDecimal.valueOf(50), StatutVehicule.DISPONIBLE,
+                new LinkedHashSet<>(), new LinkedHashSet<>(), null, new LinkedHashSet<>());
+        VehiculeRepository vehicules = mock(VehiculeRepository.class);
+        when(vehicules.findAvailableInCityAndCategoryForPeriod(
+                "Tunis", CategorieVehicule.CITADINE, dateDebut, dateFin, StatutReservation.CONFIRMEE))
+                .thenReturn(List.of(vehicule));
+
+        var responses = new VehiculeServiceImpl(
+                vehicules,
+                mock(EquipementRepository.class),
+                mock(MaintenanceRepository.class),
+                mock(AgenceRepository.class))
+                .retrieveAvailableVehicules(" Tunis ", CategorieVehicule.CITADINE, dateDebut, dateFin);
+
+        assertEquals(1, responses.size());
+        assertEquals(4L, responses.get(0).idVehicule());
+        verify(vehicules).findAvailableInCityAndCategoryForPeriod(
+                "Tunis", CategorieVehicule.CITADINE, dateDebut, dateFin, StatutReservation.CONFIRMEE);
+    }
+
+    @Test
+    void rejectsInvalidAvailableVehiclePeriod() {
+        VehiculeServiceImpl service = new VehiculeServiceImpl(
+                mock(VehiculeRepository.class),
+                mock(EquipementRepository.class),
+                mock(MaintenanceRepository.class),
+                mock(AgenceRepository.class));
+
+        assertThrows(InvalidRequestException.class, () -> service.retrieveAvailableVehicules(
+                "Tunis",
+                CategorieVehicule.CITADINE,
+                LocalDate.of(2026, 8, 10),
+                LocalDate.of(2026, 8, 1)));
+    }
+
+    @Test
+    void returnsAgencyRevenueProjectionIncludingZeroWhenNoContracts() {
+        AgenceRepository agences = mock(AgenceRepository.class);
+        when(agences.findRevenueByAgency()).thenReturn(List.of(
+                new AgenceRevenueDto(1L, "Centre", BigDecimal.valueOf(1250)),
+                new AgenceRevenueDto(2L, "Nord", null)));
+
+        var results = new AgenceServiceImpl(agences).retrieveRevenueByAgency();
+
+        assertEquals(BigDecimal.valueOf(1250), results.get(0).chiffreAffaires());
+        assertEquals(BigDecimal.ZERO, results.get(1).chiffreAffaires());
+        verify(agences).findRevenueByAgency();
+    }
+
+    @Test
+    void returnsTopFiveClientsByReservationCount() {
+        ClientRepository clients = mock(ClientRepository.class);
+        List<ClientReservationCountDto> expected = List.of(
+                new ClientReservationCountDto(1L, "Martin", "Ada", 12L));
+        when(clients.findTopClientsByReservationCount(PageRequest.of(0, 5))).thenReturn(expected);
+
+        var results = new ClientServiceImpl(clients).retrieveTopClientsByReservationCount();
+
+        assertEquals(expected, results);
+        verify(clients).findTopClientsByReservationCount(PageRequest.of(0, 5));
+    }
+
+    @Test
+    void computesEndOfDayExpiryWindowFromHourLimit() {
+        LocalDateTime now = LocalDateTime.of(2026, 12, 6, 10, 0);
+
+        assertEquals(LocalDate.of(2026, 12, 6),
+                ContratServiceImpl.latestEndOfDayWithinHours(now, 14));
+        assertEquals(LocalDate.of(2026, 12, 7),
+                ContratServiceImpl.latestEndOfDayWithinHours(now, 48));
+    }
+
+    @Test
+    void queriesValidContractsWithinTheRequestedExpiryWindow() {
+        ContratRepository contrats = mock(ContratRepository.class);
+        when(contrats.findValidContractsExpiringBetween(any(LocalDate.class), any(LocalDate.class)))
+                .thenReturn(List.of());
+        ContratServiceImpl service = new ContratServiceImpl(
+                contrats, mock(ReservationRepository.class));
+
+        service.retrieveValidContractsExpiringWithinHours(48);
+
+        ArgumentCaptor<LocalDate> dates = ArgumentCaptor.forClass(LocalDate.class);
+        verify(contrats).findValidContractsExpiringBetween(dates.capture(), dates.capture());
+        assertTrue(!dates.getAllValues().get(1).isBefore(dates.getAllValues().get(0)));
+        assertTrue(dates.getAllValues().get(1).isBefore(LocalDate.now().plusDays(2)));
     }
 }

@@ -7,9 +7,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.format.annotation.DateTimeFormat;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.dto.VehiculeDTO;
 import tn.esprit.autoloc.service.IVehiculeService;
 import tn.esprit.autoloc.web.dto.VehiculeDto;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -67,6 +70,17 @@ public class VehiculeController {
     @DeleteMapping("/{id}")
     public void removeVehicule(@PathVariable Long id) {
         vehiculeService.removeVehicule(id);
+    }
+
+    @Operation(summary = "Rechercher les véhicules disponibles",
+            description = "Filtre par ville et catégorie et exclut les véhicules ayant une réservation confirmée qui chevauche la période demandée.")
+    @GetMapping("/disponibles")
+    public List<VehiculeDto.Response> retrieveAvailableVehicules(
+            @RequestParam String ville,
+            @RequestParam CategorieVehicule categorie,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return vehiculeService.retrieveAvailableVehicules(ville, categorie, dateDebut, dateFin);
     }
 
     @Operation(summary = "Affecter un véhicule à une agence",
